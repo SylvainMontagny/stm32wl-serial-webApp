@@ -52,7 +52,7 @@ document.addEventListener("DOMContentLoaded", () => {
 //=============================================================================
 // SERIAL CONNECTION MANAGEMENT
 //=============================================================================
-connect.addEventListener("pointerdown", () => {
+connect.addEventListener("click", () => {
   const selectedBaudrate = baudrateSelect.value;
   serialScaleController.init(selectedBaudrate);
 });

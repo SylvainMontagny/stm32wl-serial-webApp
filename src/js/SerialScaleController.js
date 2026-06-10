@@ -10,11 +10,14 @@ export default class SerialScaleController {
     this.port = null;
     this.currentColorClass = null;
     this.isReading = false;
+    this.isConnecting = false;
     this.disconnectHandler = null;
   }
 
   async init(baudRate = 115200) {
+    if (this.isConnecting) return;
     if ("serial" in navigator) {
+      this.isConnecting = true;
       try {
         const port = await navigator.serial.requestPort();
         await port.open({ baudRate: parseInt(baudRate) });
@@ -36,7 +39,9 @@ export default class SerialScaleController {
         this.isReading = true;
         this.readLoop();
       } catch (err) {
-        if (err.message.includes("open")) {
+        if (err.name === "NotFoundError" || err.code === 0) {
+          // User cancelled the port picker — not an error
+        } else if (err.message.includes("open")) {
           showSnackBar(
             "The serial port is already open. Please close it first.",
             null,
@@ -46,6 +51,8 @@ export default class SerialScaleController {
           console.error("Error opening serial port:", err);
           showSnackBar("Error opening serial port", null, true);
         }
+      } finally {
+        this.isConnecting = false;
       }
     } else {
       console.error(
