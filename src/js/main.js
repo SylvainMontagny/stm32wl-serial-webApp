@@ -52,9 +52,22 @@ document.addEventListener("DOMContentLoaded", () => {
 //=============================================================================
 // SERIAL CONNECTION MANAGEMENT
 //=============================================================================
-connect.addEventListener("click", () => {
+connect.addEventListener("click", async (event) => {
+  event.preventDefault();
+  event.stopPropagation();
+
+  if (serialScaleController.isConnecting || serialScaleController.isReading) {
+    return;
+  }
+
+  connect.disabled = true;
   const selectedBaudrate = baudrateSelect.value;
-  serialScaleController.init(selectedBaudrate);
+  await serialScaleController.init(selectedBaudrate);
+
+  // Keep the button disabled only when actually connected.
+  if (!serialScaleController.isReading) {
+    connect.disabled = false;
+  }
 });
 
 //=============================================================================

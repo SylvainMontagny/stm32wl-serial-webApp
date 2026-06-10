@@ -15,7 +15,7 @@ export default class SerialScaleController {
   }
 
   async init(baudRate = 115200) {
-    if (this.isConnecting) return;
+    if (this.isConnecting) return false;
     if ("serial" in navigator) {
       this.isConnecting = true;
       try {
@@ -38,18 +38,26 @@ export default class SerialScaleController {
 
         this.isReading = true;
         this.readLoop();
+        return true;
       } catch (err) {
-        if (err.name === "NotFoundError" || err.code === 0) {
+        if (
+          err.name === "NotFoundError" ||
+          err.name === "AbortError" ||
+          err.code === 0
+        ) {
           // User cancelled the port picker — not an error
-        } else if (err.message.includes("open")) {
+          return false;
+        } else if ((err.message || "").includes("open")) {
           showSnackBar(
             "The serial port is already open. Please close it first.",
             null,
             true
           );
+          return false;
         } else {
           console.error("Error opening serial port:", err);
-          showSnackBar("Error opening serial port", null, true);
+          showSnackBar(`Error opening serial port (${err.name || "Unknown"})`, null, true);
+          return false;
         }
       } finally {
         this.isConnecting = false;
@@ -61,6 +69,7 @@ export default class SerialScaleController {
       console.error(
         "chrome://flags/#enable-experimental-web-platform-features"
       );
+      return false;
     }
   }
 
